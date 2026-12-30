@@ -24,9 +24,7 @@ export default defineConfig({
         admin: resolve(__dirname, 'admin.html'),
       },
       output: {
-        manualChunks: {
-          'three': ['three']
-        }
+        manualChunks: (id) => (id.includes('node_modules/three/') ? 'three' : undefined)
       }
     }
   },

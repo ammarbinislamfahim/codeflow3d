@@ -6,7 +6,7 @@ uvicorn[standard]>=0.23.2
 gunicorn>=21.2.0
 
 # Database
-sqlalchemy>=2.0.23
+sqlalchemy>=2.0.23,<2.1  # 2.1 switches the default PostgreSQL driver away from psycopg2
 psycopg2-binary>=2.9.9
 
 # Caching & Queue

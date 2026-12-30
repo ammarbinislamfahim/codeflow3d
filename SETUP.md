@@ -11,7 +11,7 @@ Complete setup instructions for local development and testing.
 
 ### Software Requirements
 - Python 3.10+
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - PostgreSQL 13+
 - Redis 6+
 - Docker & Docker Compose (optional, recommended)
@@ -20,5 +20,5 @@ Complete setup instructions for local development and testing.
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/fahim2089/CodeFlow3D.git
-cd CodeFlow3D
+git clone https://github.com/ammarbinislamfahim/codeflow3d.git
+cd codeflow3d
