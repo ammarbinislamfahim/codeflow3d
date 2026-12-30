@@ -1,8 +1,14 @@
-# CodeFlow3D — 3D Control Flow Visualization
+# CodeFlow3D
 
-Analyze source code and generate interactive 3D control flow graphs. Supports **C, C++, Python, Java, JavaScript, and TypeScript**.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-![License](https://img.shields.io/badge/license-MIT-blue)
+Paste a function and walk through it in 3D. CodeFlow3D turns source code into an interactive map of its branches, loops and calls, for **C, C++, Python, Java, JavaScript and TypeScript**.
+
+![A C program on the left and its control flow drawn as a 3D graph on the right](docs/images/flow-map.webp)
+
+Useful for learning how a program runs, explaining an algorithm in class, or finding your way through unfamiliar code.
+
+> There is no public demo at the moment. To try it, [run it on your computer](#quick-start-local-with-docker).
 
 ---
 
