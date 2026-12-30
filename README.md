@@ -62,17 +62,20 @@ Analyze source code and generate interactive 3D control flow graphs. Supports **
 
 ```bash
 # Clone
-git clone https://github.com/fahim2089/CodeFlow3D.git
-cd CodeFlow3D
+git clone https://github.com/ammarbinislamfahim/codeflow3d.git
+cd codeflow3d
 
 # Create .env file (required)
-cat > .env << 'EOF'
-DB_PASSWORD=MySecureDbPass123!
-JWT_SECRET=my-super-secret-jwt-key-min-32-chars!!
+# The secrets are generated for you; choose your own ADMIN_PASSWORD
+cat > .env << EOF
+DB_PASSWORD=$(openssl rand -hex 24)
+JWT_SECRET=$(openssl rand -hex 32)
+GF_ADMIN_PASSWORD=$(openssl rand -hex 16)
 ADMIN_EMAIL=admin@yourdomain.com
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=Admin@1234
+ADMIN_PASSWORD=
 EOF
+# Now open .env and fill in ADMIN_PASSWORD
 
 # Start everything
 docker-compose up -d
@@ -150,7 +153,8 @@ If you're on a **paid Render plan**, you can enable Celery workers for async pro
 
 | Variable | Description | Required | Example |
 |----------|-------------|----------|---------|
-| `DB_PASSWORD` | PostgreSQL password (Docker) | Yes (Docker) | `MySecureDbPass123!` |
+| `DB_PASSWORD` | PostgreSQL password (Docker) | Yes (Docker) | *(random string)* |
+| `GF_ADMIN_PASSWORD` | Grafana admin password (Docker) | Yes (Docker) | *(random string)* |
 | `DATABASE_URL` | PostgreSQL connection string (Render) | Auto (Render) | `postgresql://user:pass@host/db` |
 | `REDIS_URL` | Redis connection string | Auto (Render) | `redis://host:6379/0` |
 | `JWT_SECRET` / `SECRET_KEY` | JWT signing key (min 32 chars) | Yes | *(random string)* |
@@ -159,7 +163,7 @@ If you're on a **paid Render plan**, you can enable Celery workers for async pro
 | `VITE_API_URL` | Override API base URL (dev only) | No | `http://localhost:8000` |
 | `ADMIN_EMAIL` | Auto-create admin on startup | Optional | `admin@yourdomain.com` |
 | `ADMIN_USERNAME` | Admin username | Optional | `admin` |
-| `ADMIN_PASSWORD` | Admin password (must meet strength rules) | Optional | `Admin@1234` |
+| `ADMIN_PASSWORD` | Admin password (must meet strength rules) | With `ADMIN_EMAIL` | *(choose your own)* |
 
 ---
 
@@ -223,8 +227,11 @@ If you're on a **paid Render plan**, you can enable Celery workers for async pro
 # Activate the virtual environment first
 source .venv/bin/activate
 
-# Parser unit tests (60 tests across all languages)
+# Parser unit tests
 python test_parsers.py
+
+# Secret and admin password checks
+python test_security.py
 
 # Website integration tests
 python test_website.py
@@ -246,4 +253,4 @@ python test_website.py
 
 ## License
 
-MIT
+[MIT](LICENSE)

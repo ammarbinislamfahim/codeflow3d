@@ -3,17 +3,20 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from database import SessionLocal, User, Subscription, APIKey, init_db
-from auth.security import generate_api_key, hash_api_key
-
-import bcrypt
+from auth.security import generate_api_key, hash_api_key, hash_password
 
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@example.com")
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "Admin@1234")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 
-def _hash_password_no_strength_check(password: str) -> str:
-    """Hash password with bcrypt, bypassing strength validation (for seeding only)."""
-    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("utf-8")
+# Passwords printed in this public repository. Never create an admin with one.
+_PUBLISHED_PASSWORDS = {"Admin@1234"}
+
+def admin_password_hash(password: str) -> str:
+    """Hash the admin password. Raises ValueError if it is missing, published or weak."""
+    if not password or password in _PUBLISHED_PASSWORDS:
+        raise ValueError("Set ADMIN_PASSWORD to a private password before creating the admin user")
+    return hash_password(password)
 
 def seed():
     init_db()
@@ -26,11 +29,12 @@ def seed():
             print(f"User '{existing.username}' already exists — promoted to admin.")
             return
 
+        password_hash = admin_password_hash(ADMIN_PASSWORD)
         try:
             user = User(
                 username=ADMIN_USERNAME,
                 email=ADMIN_EMAIL,
-                password_hash=_hash_password_no_strength_check(ADMIN_PASSWORD),
+                password_hash=password_hash,
                 is_active=True,
                 is_admin=True,
             )

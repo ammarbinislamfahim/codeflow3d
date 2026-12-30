@@ -10,21 +10,32 @@ from typing import Optional
 
 _BCRYPT_ROUNDS = 12
 
-JWT_SECRET = os.getenv("JWT_SECRET") or os.getenv("SECRET_KEY", "")
+# Placeholders that have appeared in this public repository. Anyone can read them,
+# so a server that signs with one of them would accept forged admin tokens.
 _KNOWN_INSECURE_SECRETS = {
-    "",
     "change-in-production-min-32-chars",
     "codeflow3d-dev-secret-key-min32chars!!",
     "dev-jwt-secret-min-32-chars-replace-in-prod",
+    "dev-only-insecure-jwt-secret-replace-me",
+    "change-this-to-a-random-string-at-least-32-chars",
+    "your-secret-jwt-key-min-32-chars",
+    "my-super-secret-jwt-key-min-32-chars!!",
 }
-if JWT_SECRET in _KNOWN_INSECURE_SECRETS:
-    import warnings
-    JWT_SECRET = JWT_SECRET or "dev-only-insecure-jwt-secret-replace-me"
-    warnings.warn(
-        "JWT_SECRET is not set or is a known default value. "
-        "Set a strong JWT_SECRET environment variable in production!",
-        stacklevel=2,
-    )
+_MIN_SECRET_LENGTH = 32
+
+
+def load_jwt_secret() -> str:
+    """Return the signing key, or stop the server if it is missing or guessable."""
+    secret = (os.getenv("JWT_SECRET") or os.getenv("SECRET_KEY") or "").strip()
+    if secret in _KNOWN_INSECURE_SECRETS or len(secret) < _MIN_SECRET_LENGTH:
+        raise RuntimeError(
+            "JWT_SECRET is missing, shorter than 32 characters, or a published example. "
+            "Set it to a random value, for example the output of: openssl rand -hex 32"
+        )
+    return secret
+
+
+JWT_SECRET = load_jwt_secret()
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 
